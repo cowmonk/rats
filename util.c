@@ -9,7 +9,6 @@
 #include <errno.h>
 #include <limits.h>
 #include <stdarg.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +16,7 @@
 
 char *argv0 = "origo";
 
-void
+static void
 xvprintf(const char *fmt, va_list ap)
 {
 	if (argv0 && strncmp(fmt, "usage", strlen("usage")))
@@ -53,124 +52,6 @@ weprintf(const char *fmt, ...)
 	va_end(ap);
 }
 
-void
-enprintf(int status, const char *fmt, ...)
-{
-	va_list ap;
-
-	va_start(ap, fmt);
-	xvprintf(fmt, ap);
-	va_end(ap);
-
-	exit(status);
-}
-
-
-void *
-enmalloc(int status, size_t size)
-{
-	void *p;
-
-	p = malloc(size);
-	if (!p)
-		enprintf(status, "malloc: out of memory\n");
-	return p;
-}
-
-void *
-emalloc(size_t size)
-{
-	return enmalloc(1, size);
-}
-
-void *
-encalloc(int status, size_t nmemb, size_t size)
-{
-	void *p;
-
-	p = calloc(nmemb, size);
-	if (!p)
-		enprintf(status, "calloc: out of memory\n");
-	return p;
-}
-
-void *
-ecalloc(size_t nmemb, size_t size)
-{
-	return encalloc(1, nmemb, size);
-}
-
-void *
-enrealloc(int status, void *p, size_t size)
-{
-	p = realloc(p, size);
-	if (!p)
-		enprintf(status, "realloc: out of memory\n");
-	return p;
-}
-
-void *
-reallocarray(void *optr, size_t nmemb, size_t size)
-{
-                if ((nmemb >= MUL_NO_OVERFLOW || size >= MUL_NO_OVERFLOW) &&
-                                            nmemb > 0 && SIZE_MAX / nmemb < size) {
-                                        errno = ENOMEM;
-                                                        return NULL;
-                                                                }
-                        return realloc(optr, size * nmemb);
-}
-
-void *
-erealloc(void *p, size_t size)
-{
-	return enrealloc(1, p, size);
-}
-
-void *
-enreallocarray(int status, void *optr, size_t nmemb, size_t size)
-{
-	void *p;
-
-	if (!(p = reallocarray(optr, nmemb, size)))
-		enprintf(status, "reallocarray: out of memory\n");
-
-	return p;
-}
-
-void *
-ereallocarray(void *optr, size_t nmemb, size_t size)
-{
-	return enreallocarray(1, optr, nmemb, size);
-}
-
-char *
-enstrdup(int status, const char *s)
-{
-	char *p;
-
-	p = strdup(s);
-	if (!p)
-		enprintf(status, "strdup: out of memory\n");
-	return p;
-}
-
-char *
-estrdup(const char *s)
-{
-	return enstrdup(1, s);
-}
-
-char *
-enstrndup(int status, const char *s, size_t n)
-{
-	char *p;
-
-	p = strndup(s, n);
-	if (!p)
-		enprintf(status, "strndup: out of memory\n");
-	return p;
-}
-
 size_t
 strlcpy(char *dst, const char *src, size_t siz)
 {
@@ -192,7 +73,6 @@ strlcpy(char *dst, const char *src, size_t siz)
 	}
 	return(s - src - 1); /* count does not include NUL */
 }
-
 
 size_t
 strlcat(char *dst, const char *src, size_t siz)
@@ -223,7 +103,7 @@ strlcat(char *dst, const char *src, size_t siz)
 #define	TOOSMALL	2
 #define	TOOLARGE	3
 
-long long
+static long long
 strtonum(const char *numstr, long long minval, long long maxval,
          const char **errstrp)
 {
@@ -263,21 +143,15 @@ strtonum(const char *numstr, long long minval, long long maxval,
 }
 
 long long
-enstrtonum(int status, const char *numstr, long long minval, long long maxval)
+estrtonum(const char *numstr, long long minval, long long maxval)
 {
 	const char *errstr;
 	long long ll;
 
 	ll = strtonum(numstr, minval, maxval, &errstr);
 	if (errstr)
-		enprintf(status, "strtonum %s: %s\n", numstr, errstr);
+		eprintf("strtonum %s: %s\n", numstr, errstr);
 	return ll;
-}
-
-long long
-estrtonum(const char *numstr, long long minval, long long maxval)
-{
-	return enstrtonum(1, numstr, minval, maxval);
 }
 
 ssize_t
