@@ -16,7 +16,7 @@ Additionally, this project was also heavily influenced by the fact
 that an upcoming project required a good init system. While sinit
 is amazing and works great for personal usage, there needed to be
 a bit more if you wanted to use it in a scalable approach while
-being intergrated reasonably well. Also, it's fun to write your
+being integrated reasonably well. Also, it's fun to write your
 own init system!
 
 General boot process
