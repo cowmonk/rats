@@ -897,7 +897,7 @@ shutdown_serva(void)
 int
 main(void)
 {
-	int sock, nfds, timeout, conn;
+	int sock, fd, nfds, timeout, conn;
 	struct sockaddr_un addr;
 	struct pollfd pfds[2];
 	struct sigaction sa;
@@ -935,6 +935,12 @@ main(void)
 	addr.sun_family = AF_UNIX;
 	if (strlcpy(addr.sun_path, SOCK_PATH, sizeof(addr.sun_path)) >= sizeof(addr.sun_path))
 		eprintf("socket path too long: %s\n", SOCK_PATH);
+	/* refuse to steal the socket of a live instance */
+	if ((fd = socket(AF_UNIX, SOCK_STREAM, 0)) >= 0) {
+		if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) == 0)
+			eprintf("already running\n");
+		close(fd);
+	}
 	unlink(SOCK_PATH);
 	mask = umask(0077);
 	if (bind(sock, (struct sockaddr *)&addr, sizeof(addr)) < 0)
